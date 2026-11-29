@@ -56,9 +56,11 @@ Intern/
 ├── composer.json                # Composer configuration for Dompdf
 ├── dashboard.php                # Operations Command Dashboard & KPI metrics (with Task Deletion)
 ├── export_report_pdf.php        # Dompdf A4 report generator (In-line 3-images per line layout)
-├── index.php                    # Glassmorphism login portal with demo autofill
+├── forgot_password.php          # Self-service password reset request (stateless HMAC email link)
+├── index.php                    # Glassmorphism login portal with Forgot Password link
 ├── logout.php                   # Secure session termination
 ├── reports.php                  # Interactive Task Report Viewer & Live Preview (with Log Edit/Delete)
+├── reset_password.php           # Stateless HMAC token verification & password update
 ├── tasks.php                    # Task portfolio, filters, multi-file upload & assignment
 └── users.php                    # User & Intern directory (Admin)
 ```
@@ -84,6 +86,7 @@ $dbPort = '3306';
   - Disk Path: `ROOT_PATH . '/uploads'`
   - Web URL: `BASE_URL . '/uploads'`
 - **Currency Constant:** `APP_CURRENCY = 'RM'` (avoids conflicts with Linux PHP's reserved POSIX `CURRENCY_SYMBOL` integer constant `262145`).
+- **Password Reset & Mailer:** `MAIL_FROM_EMAIL` (`kamal@kismec.org.my`), `MAIL_FROM_NAME`, and `APP_RESET_SECRET` for stateless password recovery links.
 
 ---
 
@@ -109,6 +112,10 @@ $dbPort = '3306';
 ### 4. Audit Trail Integrity & Administration (`reports.php`)
 - Chronological timeline tracking every milestone transition, actor, remarks, and reference links.
 - **Admin Control:** Administrators can edit remarks/reference URLs or permanently delete individual audit trail entries and their associated disk files.
+
+### 5. Self-Service Password Reset (`forgot_password.php` & `reset_password.php`)
+- **Zero Database Changes:** Uses a stateless HMAC-SHA256 signature (`generatePasswordResetToken()` / `verifyPasswordResetToken()` in `includes/auth.php`) bound to `user_id`, a 30-minute expiry (`1800` seconds), and the user's current `password_hash` so links automatically become single-use once the password is updated.
+- **Email Delivery:** Sends reset links via PHP `mail()` from `kamal@kismec.org.my` and prompts users to check both their inbox and spam/junk folder.
 
 ---
 
@@ -211,5 +218,6 @@ When uploading to your live cPanel server (`https://jupiter.kismec.org.my/projec
 ---
 
 ## 9. Recent Fixes & Enhancements
+- **Stateless Forgot Password (`index.php`, `forgot_password.php`, `reset_password.php`, `includes/auth.php`, `config/setting.php`):** Added self-service password recovery via 30-minute single-use HMAC-SHA256 email links (`kamal@kismec.org.my`) without modifying the database schema.
 - **Task Portfolio UI (`tasks.php`, `assets/css/glass.css`, `includes/report_helper.php`):** Combined `Start Date` and `Due Date` into a compact `Duration` column (`dd/mm/yy - dd/mm/yy`), applied percentage-based column widths, widened the task container (`.app-container-wide`), and stacked action buttons (`Update`, `Report`, `Delete`) vertically to eliminate horizontal scrolling.
 - **PDO Parameter & HOD Budget Query Fix (`dashboard.php`, `tasks.php`, `budgets.php`, `reports.php`):** Replaced reused named PDO placeholders (`:uid`, `:dept`) with unique parameter names across all Supervisor and HOD queries (`ATTR_EMULATE_PREPARES => false` compliance, resolving `SQLSTATE[HY093]`) and added missing user table joins to the dashboard budget KPI query.

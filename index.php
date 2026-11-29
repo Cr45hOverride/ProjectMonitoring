@@ -170,29 +170,12 @@ $pageTitle = 'Sign In';
         </button>
       </form>
 
-      <!-- Quick Demo Logins -->
-      <div style="margin-top:2rem;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,0.1);">
-        <span
-          style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;font-weight:700;display:block;margin-bottom:0.75rem;letter-spacing:0.05em;">
-          Quick Role Autofill (Evaluation)
-        </span>
-        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-          <button type="button" class="demo-pill" onclick="fillCreds('admin@kismec.org.my', 'Admin@123')">
-            👑 Admin
-          </button>
-          <button type="button" class="demo-pill" onclick="fillCreds('manager@kismec.org.my', 'Manager@123')">
-            🏢 Manager
-          </button>
-          <button type="button" class="demo-pill" onclick="fillCreds('hod_td9@kismec.org.my', 'Hod@123')">
-            🏛️ HOD (TD9)
-          </button>
-          <button type="button" class="demo-pill" onclick="fillCreds('azwin@kismec.org.my', 'Supervisor@123')">
-            👔 Supervisor
-          </button>
-          <button type="button" class="demo-pill" onclick="fillCreds('hidayat@kamalharmoni.com', 'Intern@123')">
-            🎓 Intern
-          </button>
-        </div>
+      <!-- Forgot Password -->
+      <div style="margin-top:1.75rem;padding-top:1.25rem;border-top:1px solid rgba(255,255,255,0.1);text-align:center;">
+        <a href="<?= BASE_URL ?>/forgot_password.php"
+          style="font-size:0.85rem;color:#93c5fd;text-decoration:none;font-weight:600;transition:color 0.2s ease;">
+          Forgot your password? Reset it here
+        </a>
       </div>
     </div>
   </div>

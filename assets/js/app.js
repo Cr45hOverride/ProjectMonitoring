@@ -6,10 +6,14 @@
 'use strict';
 
 document.addEventListener('DOMContentLoaded', () => {
-  initDatePickers();
-  initModals();
-  initLightbox();
-  initMobileNav();
+  const initializers = [initMobileNav, initModals, initLightbox, initDatePickers];
+  initializers.forEach(fn => {
+    try {
+      fn();
+    } catch (err) {
+      console.error(`Error in ${fn.name}:`, err);
+    }
+  });
 });
 
 /**

@@ -24,7 +24,10 @@ if (!defined('ROOT_PATH')) {
 // You can set this manually if desired (e.g. define('BASE_URL', 'http://jupiter.kismec.org.my/intern');)
 // Otherwise, it auto-detects the current running domain and folder:
 if (!defined('BASE_URL')) {
-    $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https://' : 'http://';
+    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')
+        || (($_SERVER['SERVER_PORT'] ?? '') == 443);
+    $scheme = $isHttps ? 'https://' : 'http://';
     $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
     $rawDocRoot = $_SERVER['DOCUMENT_ROOT'] ?? '';
     $docRoot = !empty($rawDocRoot) ? str_replace('\\', '/', realpath($rawDocRoot) ?: '') : '';
@@ -63,6 +66,17 @@ if (!defined('APP_CURRENCY')) {
 }
 if (!defined('CURRENCY_SYMBOL')) {
     define('CURRENCY_SYMBOL', 'RM');
+}
+
+// Password Reset & Mailer Constants
+if (!defined('MAIL_FROM_EMAIL')) {
+    define('MAIL_FROM_EMAIL', 'kamal@kismec.org.my');
+}
+if (!defined('MAIL_FROM_NAME')) {
+    define('MAIL_FROM_NAME', 'KISMEC Intern Operations');
+}
+if (!defined('APP_RESET_SECRET')) {
+    define('APP_RESET_SECRET', 'kismec_intern_pm_hmac_secret_2026_v1');
 }
 
 // 6. Helper Functions for Media Paths and URLs

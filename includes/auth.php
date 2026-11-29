@@ -205,3 +205,24 @@ function jsonResponse(array $data, int $statusCode = 200): void {
     echo json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     exit;
 }
+
+/**
+ * Generate a stateless, single-use HMAC-SHA256 password reset signature.
+ * Including the current password_hash ensures the token self-invalidates once used.
+ */
+function generatePasswordResetToken(int $userId, int $expires, string $passwordHash): string {
+    $secret = defined('APP_RESET_SECRET') ? APP_RESET_SECRET : 'kismec_intern_pm_hmac_secret_2026_v1';
+    $payload = $userId . '|' . $expires . '|' . $passwordHash;
+    return hash_hmac('sha256', $payload, $secret);
+}
+
+/**
+ * Verify a stateless password reset signature and its expiration timestamp.
+ */
+function verifyPasswordResetToken(int $userId, int $expires, string $passwordHash, string $signature): bool {
+    if ($userId <= 0 || $expires < time() || empty($signature)) {
+        return false;
+    }
+    $expected = generatePasswordResetToken($userId, $expires, $passwordHash);
+    return hash_equals($expected, $signature);
+}

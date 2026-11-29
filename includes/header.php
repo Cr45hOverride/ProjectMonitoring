@@ -30,7 +30,7 @@ $currentPage = basename($_SERVER['SCRIPT_NAME'] ?? '');
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css">
 
   <!-- Custom Glassmorphism Stylesheet -->
-  <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/glass.css">
+  <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/glass.css?v=<?= @filemtime(ROOT_PATH . '/assets/css/glass.css') ?: '1' ?>">
 
   <script>
     window.BASE_URL = '<?= BASE_URL ?>';

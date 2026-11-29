@@ -651,140 +651,27 @@ require_once __DIR__ . '/includes/header.php';
   </div>
 </div>
 
-<?php require_once __DIR__ . '/includes/footer.php'; ?>
-
-<!-- Slide-over / Modal: Update Task Stage & Upload Evidence -->
-<div id="modalUpdateStage" class="glass-modal-backdrop">
-  <div class="glass-modal-content">
-    <div class="modal-header">
-      <div>
-        <h3 class="modal-title">Progress Stage & Upload Evidence</h3>
-        <p id="task_modal_title" style="font-size:0.85rem;color:var(--text-muted);margin-top:0.2rem;"></p>
-      </div>
-      <button type="button" class="modal-close" data-close-modal>&times;</button>
-    </div>
-
-    <form id="formUpdateStage" enctype="multipart/form-data">
-      <input type="hidden" name="task_id" id="update_task_id">
-      <input type="hidden" name="current_stage_val" id="current_task_stage_val">
-
-      <div style="margin-bottom:1rem;display:flex;align-items:center;gap:0.75rem;">
-        <span style="font-size:0.85rem;color:var(--text-muted);">Current Stage:</span>
-        <span id="current_stage_badge"></span>
-      </div>
-
-      <div class="form-group">
-        <label class="form-label" for="target_stage_select">Target Transition Stage</label>
-        <select name="target_stage" id="target_stage_select" class="glass-select" required>
-          <!-- Populated dynamically via JS -->
-        </select>
-      </div>
-
-      <!-- Activity Date & Time Input (Mandatory Date Input Standard with Calendar Icon) -->
-      <div class="form-group">
-        <label class="form-label" for="stage_logged_at">
-          Activity Date & Time
-          <span style="font-weight:400;color:var(--text-muted);font-size:0.75rem;">(Adjust if recording delayed
-            progress)</span>
-        </label>
-        <div class="glass-date-group">
-          <input type="text" name="logged_at" id="stage_logged_at" class="glass-input flatpickr-input"
-            placeholder="Select activity date & time" data-enable-time="true" data-default-today="true" required>
-          <button type="button" class="glass-date-toggle" data-toggle aria-label="Open Calendar">
-            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      <!-- Conditional Budget Fields (Visible when target is BUDGET_PENDING) -->
-      <div id="budget_request_fields"
-        style="display:none;padding:1rem;background:rgba(99,102,241,0.1);border:1px solid rgba(99,102,241,0.3);border-radius:12px;margin-bottom:1.25rem;">
-        <div class="form-group">
-          <label class="form-label" for="budget_amount">Required Budget Amount (RM)</label>
-          <input type="number" step="0.01" min="1" name="budget_amount" id="budget_amount" class="glass-input"
-            placeholder="e.g. 250.00">
-        </div>
-        <div class="form-group" style="margin-bottom:0;">
-          <label class="form-label" for="budget_justification">Budget Justification & Technical Bill of
-            Materials</label>
-          <textarea name="budget_justification" id="budget_justification" class="glass-textarea"
-            placeholder="Detail hardware items, vendor quotes, and component necessity..."></textarea>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label class="form-label" for="stage_remarks">Detailed Process Remarks / Milestone Documentation</label>
-        <textarea name="remarks" id="stage_remarks" class="glass-textarea"
-          placeholder="Detail technical progress, tests performed, or revision feedback..." required></textarea>
-      </div>
-
-      <!-- Additional Input: Reference Links & URLs for Future Reference -->
-      <div class="form-group">
-        <label class="form-label" for="stage_reference_urls">
-          Reference Links / Technical URLs
-          <span style="font-weight:400;color:var(--text-muted);font-size:0.75rem;">(e.g. GitHub repos, Google Drive,
-            datasheets — one per line)</span>
-        </label>
-        <textarea name="reference_urls" id="stage_reference_urls" class="glass-textarea" rows="2"
-          placeholder="e.g. https://github.com/kismec/project-repo&#10;https://docs.google.com/document/d/..."></textarea>
-      </div>
-
-      <!-- Media Evidence Upload Standard (Multi-Image / Multi-Video Dropzone) -->
-      <div class="form-group">
-        <label class="form-label" style="display:flex;justify-content:space-between;align-items:center;">
-          <span>Attach Media Evidence</span>
-          <span style="font-weight:400;color:#818cf8;font-size:0.75rem;">Multiple images &amp; videos supported</span>
-        </label>
-
-        <div id="evidenceDropzone" class="glass-upload-zone" tabindex="0" role="button"
-          aria-label="Upload multiple media evidence files">
-          <input type="file" id="evidence_files" name="evidence_files[]" multiple
-            accept=".jpg,.jpeg,.png,.webp,.mp4,.mov" style="display:none;">
-          <div class="upload-zone-icon">
-            <svg width="32" height="32" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
-          </div>
-          <div class="upload-zone-title">Click to choose or Drag &amp; Drop multiple files here</div>
-          <div class="upload-zone-sub">Upload multiple images (JPG, PNG, WEBP) or videos (MP4, MOV). You can add files
-            repeatedly.</div>
-          <span class="upload-badge">+ Add Multiple Images / Videos</span>
-        </div>
-
-        <div id="mediaPreviewContainer"></div>
-      </div>
-
-      <div style="display:flex;justify-content:flex-end;gap:0.75rem;margin-top:1.5rem;">
-        <button type="button" class="glass-btn" data-close-modal>Cancel</button>
-        <button type="submit" class="glass-btn glass-btn-primary">Submit Stage Update</button>
-      </div>
-    </form>
-  </div>
-</div>
-
 <script>
-  // Open create modal if URL action=new
-  const urlParams = new URLSearchParams(window.location.search);
-  if (urlParams.get('action') === 'new') {
-    openModal('modalCreateTask');
-  }
+  document.addEventListener('DOMContentLoaded', function () {
+    // Open create modal if URL action=new
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('action') === 'new' && typeof openModal === 'function') {
+      openModal('modalCreateTask');
+    }
 
-  // Auto-select supervisor when intern is chosen in Assign Task modal
-  const internSelect = document.getElementById('task_intern_id');
-  if (internSelect) {
-    internSelect.addEventListener('change', function () {
-      const selectedOption = this.options[this.selectedIndex];
-      const supId = selectedOption ? selectedOption.getAttribute('data-supervisor-id') : '';
-      const supSelect = document.getElementById('task_supervisor_id');
-      if (supSelect && supId) {
-        supSelect.value = supId;
-      }
-    });
-  }
+    // Auto-select supervisor when intern is chosen in Assign Task modal
+    const internSelect = document.getElementById('task_intern_id');
+    if (internSelect) {
+      internSelect.addEventListener('change', function () {
+        const selectedOption = this.options[this.selectedIndex];
+        const supId = selectedOption ? selectedOption.getAttribute('data-supervisor-id') : '';
+        const supSelect = document.getElementById('task_supervisor_id');
+        if (supSelect && supId) {
+          supSelect.value = supId;
+        }
+      });
+    }
+  });
 </script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

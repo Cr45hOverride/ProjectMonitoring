@@ -16,7 +16,7 @@ declare(strict_types=1);
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 
 <!-- Application Master JavaScript -->
-<script src="<?= BASE_URL ?>/assets/js/app.js"></script>
+<script src="<?= BASE_URL ?>/assets/js/app.js?v=<?= @filemtime(ROOT_PATH . '/assets/js/app.js') ?: '1' ?>"></script>
 
 </body>
 </html>
