@@ -58,6 +58,7 @@ Intern/
 ├── export_report_pdf.php        # Dompdf A4 report generator (In-line 3-images per line layout)
 ├── forgot_password.php          # Self-service password reset request (stateless HMAC email link)
 ├── index.php                    # Glassmorphism login portal with Forgot Password link
+├── install_db.php               # Interactive 3-step database & sample data installer wizard
 ├── logout.php                   # Secure session termination
 ├── reports.php                  # Interactive Task Report Viewer & Live Preview (with Log Edit/Delete)
 ├── reset_password.php           # Stateless HMAC token verification & password update
@@ -69,8 +70,8 @@ Intern/
 
 ## 3. Configuration & Database Setup
 
-### A. Database Settings (`config/db.php`)
-Database credentials can be adjusted manually right at the top of `config/db.php`:
+### A. Database Settings (`config/db.php` & `install_db.php`)
+You can either run the guided setup wizard at **`install_db.php`** (connects to MySQL, creates all 5 tables, optionally seeds sample data, displays the connection snippet, and asks before updating `config/db.php`) or adjust credentials manually right at the top of `config/db.php`:
 
 ```php
 $dbHost = 'localhost';
@@ -218,6 +219,7 @@ When uploading to your live cPanel server (`https://jupiter.kismec.org.my/projec
 ---
 
 ## 9. Recent Fixes & Enhancements
+- **Guided Database Installer (`install_db.php`):** Added a 3-step Glassmorphism setup wizard using the live XAMPP MySQL schema (`users`, `tasks`, `task_process_logs`, `task_media`, `budget_requests`), optional full sample data or clean Admin-only setup, explicit confirmation before updating `config/db.php` (while displaying the connection details for manual entry), and a final credentials summary table.
 - **Stateless Forgot Password (`index.php`, `forgot_password.php`, `reset_password.php`, `includes/auth.php`, `config/setting.php`):** Added self-service password recovery via 30-minute single-use HMAC-SHA256 email links (`kamal@kismec.org.my`) without modifying the database schema.
 - **Task Portfolio UI (`tasks.php`, `assets/css/glass.css`, `includes/report_helper.php`):** Combined `Start Date` and `Due Date` into a compact `Duration` column (`dd/mm/yy - dd/mm/yy`), applied percentage-based column widths, widened the task container (`.app-container-wide`), and stacked action buttons (`Update`, `Report`, `Delete`) vertically to eliminate horizontal scrolling.
 - **PDO Parameter & HOD Budget Query Fix (`dashboard.php`, `tasks.php`, `budgets.php`, `reports.php`):** Replaced reused named PDO placeholders (`:uid`, `:dept`) with unique parameter names across all Supervisor and HOD queries (`ATTR_EMULATE_PREPARES => false` compliance, resolving `SQLSTATE[HY093]`) and added missing user table joins to the dashboard budget KPI query.
