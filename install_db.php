@@ -9,11 +9,11 @@ declare(strict_types=1);
 require_once __DIR__ . '/config/setting.php';
 
 if (session_status() === PHP_SESSION_NONE) {
-    session_start();
+  session_start();
 }
 
 if (empty($_SESSION['install_csrf'])) {
-    $_SESSION['install_csrf'] = bin2hex(random_bytes(32));
+  $_SESSION['install_csrf'] = bin2hex(random_bytes(32));
 }
 $csrfToken = $_SESSION['install_csrf'];
 
@@ -37,26 +37,26 @@ $overwriteTables = isset($_POST['overwrite_tables']);
  */
 function connectInstallerDb(string $host, string $port, string $user, string $pass, string $dbName, bool $createIfMissing = true): PDO
 {
-    $options = [
-        PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        PDO::ATTR_EMULATE_PREPARES   => false,
-    ];
+  $options = [
+    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+    PDO::ATTR_EMULATE_PREPARES => false,
+  ];
 
-    $safeDb = str_replace('`', '``', $dbName);
+  $safeDb = str_replace('`', '``', $dbName);
 
-    if ($createIfMissing) {
-        try {
-            $serverPdo = new PDO("mysql:host={$host};port={$port};charset=utf8mb4", $user, $pass, $options);
-            $serverPdo->exec("CREATE DATABASE IF NOT EXISTS `{$safeDb}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
-        } catch (PDOException $e) {
-            // On cPanel, CREATE DATABASE is often restricted; fall back to connecting directly to pre-created DB.
-        }
+  if ($createIfMissing) {
+    try {
+      $serverPdo = new PDO("mysql:host={$host};port={$port};charset=utf8mb4", $user, $pass, $options);
+      $serverPdo->exec("CREATE DATABASE IF NOT EXISTS `{$safeDb}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+    } catch (PDOException $e) {
+      // On cPanel, CREATE DATABASE is often restricted; fall back to connecting directly to pre-created DB.
     }
+  }
 
-    $pdo = new PDO("mysql:host={$host};port={$port};dbname={$dbName};charset=utf8mb4", $user, $pass, $options);
-    $pdo->exec("SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci, time_zone = '+08:00'");
-    return $pdo;
+  $pdo = new PDO("mysql:host={$host};port={$port};dbname={$dbName};charset=utf8mb4", $user, $pass, $options);
+  $pdo->exec("SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci, time_zone = '+08:00'");
+  return $pdo;
 }
 
 /**
@@ -64,30 +64,30 @@ function connectInstallerDb(string $host, string $port, string $user, string $pa
  */
 function syncDbConfigFile(string $host, string $port, string $user, string $pass, string $dbName): bool
 {
-    $configPath = __DIR__ . '/config/db.php';
-    if (!is_file($configPath) || !is_writable($configPath)) {
-        return false;
-    }
+  $configPath = __DIR__ . '/config/db.php';
+  if (!is_file($configPath) || !is_writable($configPath)) {
+    return false;
+  }
 
-    $content = file_get_contents($configPath);
-    if ($content === false) {
-        return false;
-    }
+  $content = file_get_contents($configPath);
+  if ($content === false) {
+    return false;
+  }
 
-    $replacements = [
-        '/^\$dbHost\s*=\s*.*?;/m' => '$dbHost = ' . var_export($host, true) . ';',
-        '/^\$dbName\s*=\s*.*?;/m' => '$dbName = ' . var_export($dbName, true) . ';',
-        '/^\$dbUser\s*=\s*.*?;/m' => '$dbUser = ' . var_export($user, true) . ';',
-        '/^\$dbPass\s*=\s*.*?;/m' => '$dbPass = ' . var_export($pass, true) . ';',
-        '/^\$dbPort\s*=\s*.*?;/m' => '$dbPort = ' . var_export($port, true) . ';',
-    ];
+  $replacements = [
+    '/^\$dbHost\s*=\s*.*?;/m' => '$dbHost = ' . var_export($host, true) . ';',
+    '/^\$dbName\s*=\s*.*?;/m' => '$dbName = ' . var_export($dbName, true) . ';',
+    '/^\$dbUser\s*=\s*.*?;/m' => '$dbUser = ' . var_export($user, true) . ';',
+    '/^\$dbPass\s*=\s*.*?;/m' => '$dbPass = ' . var_export($pass, true) . ';',
+    '/^\$dbPort\s*=\s*.*?;/m' => '$dbPort = ' . var_export($port, true) . ';',
+  ];
 
-    $updated = preg_replace(array_keys($replacements), array_values($replacements), $content);
-    if ($updated === null) {
-        return false;
-    }
+  $updated = preg_replace(array_keys($replacements), array_values($replacements), $content);
+  if ($updated === null) {
+    return false;
+  }
 
-    return file_put_contents($configPath, $updated) !== false;
+  return file_put_contents($configPath, $updated) !== false;
 }
 
 /**
@@ -95,17 +95,17 @@ function syncDbConfigFile(string $host, string $port, string $user, string $pass
  */
 function installSchemaTables(PDO $pdo, bool $dropExisting): void
 {
-    $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
+  $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
 
-    if ($dropExisting) {
-        $pdo->exec('DROP TABLE IF EXISTS `budget_requests`');
-        $pdo->exec('DROP TABLE IF EXISTS `task_media`');
-        $pdo->exec('DROP TABLE IF EXISTS `task_process_logs`');
-        $pdo->exec('DROP TABLE IF EXISTS `tasks`');
-        $pdo->exec('DROP TABLE IF EXISTS `users`');
-    }
+  if ($dropExisting) {
+    $pdo->exec('DROP TABLE IF EXISTS `budget_requests`');
+    $pdo->exec('DROP TABLE IF EXISTS `task_media`');
+    $pdo->exec('DROP TABLE IF EXISTS `task_process_logs`');
+    $pdo->exec('DROP TABLE IF EXISTS `tasks`');
+    $pdo->exec('DROP TABLE IF EXISTS `users`');
+  }
 
-    $pdo->exec("
+  $pdo->exec("
         CREATE TABLE `users` (
           `user_id` int(11) NOT NULL AUTO_INCREMENT,
           `full_name` varchar(150) NOT NULL,
@@ -127,7 +127,7 @@ function installSchemaTables(PDO $pdo, bool $dropExisting): void
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     ");
 
-    $pdo->exec("
+  $pdo->exec("
         CREATE TABLE `tasks` (
           `task_id` int(11) NOT NULL AUTO_INCREMENT,
           `title` varchar(255) NOT NULL,
@@ -151,7 +151,7 @@ function installSchemaTables(PDO $pdo, bool $dropExisting): void
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     ");
 
-    $pdo->exec("
+  $pdo->exec("
         CREATE TABLE `task_process_logs` (
           `log_id` int(11) NOT NULL AUTO_INCREMENT,
           `task_id` int(11) NOT NULL,
@@ -168,7 +168,7 @@ function installSchemaTables(PDO $pdo, bool $dropExisting): void
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     ");
 
-    $pdo->exec("
+  $pdo->exec("
         CREATE TABLE `task_media` (
           `media_id` int(11) NOT NULL AUTO_INCREMENT,
           `log_id` int(11) NOT NULL,
@@ -181,7 +181,7 @@ function installSchemaTables(PDO $pdo, bool $dropExisting): void
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     ");
 
-    $pdo->exec("
+  $pdo->exec("
         CREATE TABLE `budget_requests` (
           `budget_id` int(11) NOT NULL AUTO_INCREMENT,
           `task_id` int(11) NOT NULL,
@@ -200,7 +200,7 @@ function installSchemaTables(PDO $pdo, bool $dropExisting): void
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     ");
 
-    $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
+  $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
 }
 
 /**
@@ -208,23 +208,23 @@ function installSchemaTables(PDO $pdo, bool $dropExisting): void
  */
 function seedSampleData(PDO $pdo, bool $includeAllSamples): array
 {
-    $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
+  $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
 
-    if (!$includeAllSamples) {
-        $adminHash = '$2y$10$zHCKgLMtxLiR/c.xowj2d.3ICZ6N.MKNA7PQ.Kf/kk2ld/VB/n0rS';
-        $stmt = $pdo->prepare("
+  if (!$includeAllSamples) {
+    $adminHash = '$2y$10$zHCKgLMtxLiR/c.xowj2d.3ICZ6N.MKNA7PQ.Kf/kk2ld/VB/n0rS';
+    $stmt = $pdo->prepare("
             INSERT INTO `users` (`user_id`, `full_name`, `email`, `password_hash`, `role`, `department`, `supervisor_id`, `intern_start_date`, `intern_end_date`, `status`, `created_at`)
             VALUES (1, 'System Administrator', 'admin@kismec.org.my', :hash, 'admin', 'Centre Management & IT', NULL, NULL, NULL, 'active', NOW())
         ");
-        $stmt->execute([':hash' => $adminHash]);
-        $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
+    $stmt->execute([':hash' => $adminHash]);
+    $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
 
-        return [
-            ['role' => 'admin', 'name' => 'System Administrator', 'email' => 'admin@kismec.org.my', 'password' => 'Admin@123'],
-        ];
-    }
+    return [
+      ['role' => 'admin', 'name' => 'System Administrator', 'email' => 'admin@kismec.org.my', 'password' => 'Admin@123'],
+    ];
+  }
 
-    $pdo->exec("
+  $pdo->exec("
         INSERT INTO `users` (`user_id`, `full_name`, `email`, `password_hash`, `role`, `department`, `supervisor_id`, `intern_start_date`, `intern_end_date`, `status`, `created_at`) VALUES
         (1, 'System Administrator', 'admin@kismec.org.my', '\$2y\$10\$zHCKgLMtxLiR/c.xowj2d.3ICZ6N.MKNA7PQ.Kf/kk2ld/VB/n0rS', 'admin', 'Centre Management & IT', NULL, NULL, NULL, 'active', '2026-11-20 08:49:06'),
         (2, 'Ir. Ahmad Zulkifli Bin Othman', 'supervisor@kismec.org.my', '\$2y\$10\$E4r1uNpgZg1dCrmcZGKSyuNasJ9q9fiIUJ3U9bVF6Als4P7npdQAO', 'supervisor', 'Smart Automation & IoT', NULL, NULL, NULL, 'active', '2026-11-20 08:49:06'),
@@ -238,7 +238,7 @@ function seedSampleData(PDO $pdo, bool $includeAllSamples): array
         (10, 'kamal Harmoni', 'kamal@kismec.org.my', '\$2y\$10\$2wqVnFk3XfCBr10nUFlxqOZ5PqMKL1QDLCLp4d8XFiPJwVKzT.HJ.', 'manager', '', NULL, '2026-11-25', NULL, 'active', '2026-11-25 17:19:37')
     ");
 
-    $pdo->exec("
+  $pdo->exec("
         INSERT INTO `tasks` (`task_id`, `title`, `description`, `supervisor_id`, `intern_id`, `current_stage`, `priority`, `start_date`, `due_date`, `completed_at`, `approved_at`, `created_at`) VALUES
         (1, 'Industrial IoT Edge Gateway Setup & Modbus RTU Integration', 'Configure Raspberry Pi 4 CM4 carrier board with RS-485 Modbus RTU interface to poll factory floor energy meters and transmit telemetry via MQTT to KISMEC cloud broker.', 2, 3, 'IN_EXECUTION', 'high', '2026-11-10 09:00:00', '2026-11-28 17:00:00', NULL, NULL, '2026-11-10 09:00:00'),
         (2, 'Festo Pneumatics Training Rig Pressure Calibration & Valve Leakage Audit', 'Perform systematic 6-bar pressure leak tests across all double-acting cylinders, 5/2 solenoid valves, and lubricator units in Lab 3.', 2, 4, 'COMPLETED_PENDING_REVIEW', 'medium', '2026-11-15 08:30:00', '2026-11-21 17:00:00', '2026-11-19 16:20:00', NULL, '2026-11-15 08:30:00'),
@@ -248,7 +248,7 @@ function seedSampleData(PDO $pdo, bool $includeAllSamples): array
         (8, 'xxxx', 'ZZX', 8, 9, 'ASSIGNED', 'medium', '2026-11-25 17:20:36', '2026-11-25 17:20:36', NULL, NULL, '2026-11-25 17:21:06')
     ");
 
-    $pdo->exec("
+  $pdo->exec("
         INSERT INTO `task_process_logs` (`log_id`, `task_id`, `actor_id`, `stage_name`, `remarks`, `reference_urls`, `logged_at`) VALUES
         (1, 1, 2, 'ASSIGNED', 'Assigned task to Nurul Aisyah. Please prepare the schematic diagram and hardware bill of materials.', NULL, '2026-11-10 09:15:00'),
         (2, 1, 3, 'PLANNING', 'Reviewed technical requirements. Drafted the Modbus polling architecture, baud rate specs (9600 8N1), and MQTT JSON payload schema.', NULL, '2026-11-12 11:30:00'),
@@ -280,136 +280,136 @@ function seedSampleData(PDO $pdo, bool $includeAllSamples): array
         (32, 8, 10, 'ASSIGNED', 'Task created and assigned to intern with Medium priority.', NULL, '2026-11-25 17:21:06')
     ");
 
-    $pdo->exec("
+  $pdo->exec("
         INSERT INTO `task_media` (`media_id`, `log_id`, `file_path`, `file_type`, `uploaded_at`) VALUES
         (1, 17, 'uploads/evidence/2026/11/evidence_1795136330_e1f869797d76.jpeg', 'image', '2026-11-20 08:58:50'),
         (2, 23, 'uploads/evidence/2026/11/evidence_1795145688_77950f82118b.webp', 'image', '2026-11-20 11:34:48'),
         (3, 24, 'uploads/evidence/2026/11/evidence_1795145988_de0d8d9dae2e.jpg', 'image', '2026-11-20 11:39:48')
     ");
 
-    $pdo->exec("
+  $pdo->exec("
         INSERT INTO `budget_requests` (`budget_id`, `task_id`, `amount`, `justification`, `status`, `reviewed_by`, `requested_at`, `reviewed_at`) VALUES
         (1, 1, 350.00, 'Purchase of 1x Waveshare Industrial RS-485 CAN HAT with digital isolation and 1x MeanWell 24V 2.5A DIN-rail power unit.', 'approved', 2, '2026-11-13 14:00:00', '2026-11-14 10:00:00'),
         (2, 5, 100.00, '- 2 x TT Motor with Wheel Bundles. RM 32.00\r\n- 1 Motor controller RM 20.00\r\n- Esp32 - Inhouse\r\n- Board - Inhouse\r\n- Enclosure RM 30.00\r\n- connectivity RM20.00', 'approved', 6, '2026-11-20 11:39:48', '2026-11-19 17:40:00'),
         (3, 7, 850.00, 'Procurement of IoT gateway, industrial sensors, and PLC comm cards.', 'approved', 9, '2026-11-25 15:27:43', '2026-11-25 15:27:43')
     ");
 
-    $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
+  $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
 
-    return [
-        ['role' => 'admin',      'name' => 'System Administrator',         'email' => 'admin@kismec.org.my',      'password' => 'Admin@123'],
-        ['role' => 'manager',    'name' => 'Ts. Mohd Fairuz Bin Ariffin',  'email' => 'manager@kismec.org.my',    'password' => 'Manager@123'],
-        ['role' => 'hod',        'name' => 'Dr. Norazlina Binti Hashim',   'email' => 'hod_td9@kismec.org.my',    'password' => 'Hod@123'],
-        ['role' => 'supervisor', 'name' => 'Ir. Ahmad Zulkifli Bin Othman','email' => 'supervisor@kismec.org.my', 'password' => 'Supervisor@123'],
-        ['role' => 'supervisor', 'name' => 'Azwin',                        'email' => 'azwin@kismec.org.my',      'password' => 'Custom (use Forgot Password to reset)'],
-        ['role' => 'staff',      'name' => 'Siti Aminah Binti Yusof',      'email' => 'aminah@kismec.org.my',     'password' => 'Staff@123'],
-        ['role' => 'intern',     'name' => 'Nurul Aisyah Binti Razak',     'email' => 'intern@kismec.org.my',     'password' => 'Intern@123'],
-        ['role' => 'intern',     'name' => 'Muhammad Danial Bin Hafiz',    'email' => 'danial@kismec.org.my',     'password' => 'Intern@123'],
-        ['role' => 'intern',     'name' => 'Kamal Hidayat',                'email' => 'hidayat@kamalharmoni.com', 'password' => 'Custom (use Forgot Password to reset)'],
-        ['role' => 'manager',    'name' => 'kamal Harmoni',                'email' => 'kamal@kismec.org.my',      'password' => 'Custom (use Forgot Password to reset)'],
-    ];
+  return [
+    ['role' => 'admin', 'name' => 'System Administrator', 'email' => 'admin@kismec.org.my', 'password' => 'Admin@123'],
+    ['role' => 'manager', 'name' => 'Ts. Mohd Fairuz Bin Ariffin', 'email' => 'manager@kismec.org.my', 'password' => 'Manager@123'],
+    ['role' => 'hod', 'name' => 'Dr. Norazlina Binti Hashim', 'email' => 'hod_td9@kismec.org.my', 'password' => 'Hod@123'],
+    ['role' => 'supervisor', 'name' => 'Ir. Ahmad Zulkifli Bin Othman', 'email' => 'supervisor@kismec.org.my', 'password' => 'Supervisor@123'],
+    ['role' => 'supervisor', 'name' => 'Azwin', 'email' => 'azwin@kismec.org.my', 'password' => 'Custom (use Forgot Password to reset)'],
+    ['role' => 'staff', 'name' => 'Siti Aminah Binti Yusof', 'email' => 'aminah@kismec.org.my', 'password' => 'Staff@123'],
+    ['role' => 'intern', 'name' => 'Nurul Aisyah Binti Razak', 'email' => 'intern@kismec.org.my', 'password' => 'Intern@123'],
+    ['role' => 'intern', 'name' => 'Muhammad Danial Bin Hafiz', 'email' => 'danial@kismec.org.my', 'password' => 'Intern@123'],
+    ['role' => 'intern', 'name' => 'Kamal Hidayat', 'email' => 'hidayat@kamalharmoni.com', 'password' => 'Custom (use Forgot Password to reset)'],
+    ['role' => 'manager', 'name' => 'kamal Harmoni', 'email' => 'kamal@kismec.org.my', 'password' => 'Custom (use Forgot Password to reset)'],
+  ];
 }
 
 // Handle POST Actions
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $postedCsrf = $_POST['csrf_token'] ?? '';
-    $action = $_POST['action'] ?? '';
+  $postedCsrf = $_POST['csrf_token'] ?? '';
+  $action = $_POST['action'] ?? '';
 
-    if (!hash_equals($csrfToken, $postedCsrf)) {
-        $error = 'Invalid security token. Please refresh the page and try again.';
-    } elseif ($action === 'restart') {
-        unset($_SESSION['install_step'], $_SESSION['install_db'], $_SESSION['install_config_updated'], $_SESSION['install_accounts'], $_SESSION['install_summary']);
-        $step = 1;
-    } elseif ($action === 'install_schema') {
-        $host = trim($_POST['db_host'] ?? '');
-        $port = trim($_POST['db_port'] ?? '3306') ?: '3306';
-        $user = trim($_POST['db_user'] ?? '');
-        $pass = (string) ($_POST['db_pass'] ?? '');
-        $dbName = trim($_POST['db_name'] ?? '');
+  if (!hash_equals($csrfToken, $postedCsrf)) {
+    $error = 'Invalid security token. Please refresh the page and try again.';
+  } elseif ($action === 'restart') {
+    unset($_SESSION['install_step'], $_SESSION['install_db'], $_SESSION['install_config_updated'], $_SESSION['install_accounts'], $_SESSION['install_summary']);
+    $step = 1;
+  } elseif ($action === 'install_schema') {
+    $host = trim($_POST['db_host'] ?? '');
+    $port = trim($_POST['db_port'] ?? '3306') ?: '3306';
+    $user = trim($_POST['db_user'] ?? '');
+    $pass = (string) ($_POST['db_pass'] ?? '');
+    $dbName = trim($_POST['db_name'] ?? '');
 
-        if ($host === '' || $user === '' || $dbName === '') {
-            $error = 'Host, Username, and Database Name are required.';
-        } else {
-            try {
-                $pdo = connectInstallerDb($host, $port, $user, $pass, $dbName, true);
-                $existingTables = $pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN);
+    if ($host === '' || $user === '' || $dbName === '') {
+      $error = 'Host, Username, and Database Name are required.';
+    } else {
+      try {
+        $pdo = connectInstallerDb($host, $port, $user, $pass, $dbName, true);
+        $existingTables = $pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN);
 
-                if (!empty($existingTables) && !$overwriteTables) {
-                    $warning = 'Database "' . $dbName . '" already contains tables (' . implode(', ', $existingTables) . '). Tick "Overwrite existing tables" below to replace them cleanly.';
-                } else {
-                    installSchemaTables($pdo, !empty($existingTables));
-                    $_SESSION['install_db'] = [
-                        'host' => $host,
-                        'port' => $port,
-                        'user' => $user,
-                        'pass' => $pass,
-                        'name' => $dbName,
-                    ];
-                    $_SESSION['install_config_updated'] = false;
-                    $_SESSION['install_step'] = 2;
-                    $step = 2;
-                }
-            } catch (PDOException $e) {
-                $error = 'Database error: ' . $e->getMessage();
-            }
-        }
-    } elseif ($action === 'seed_data') {
-        $dbCfg = $_SESSION['install_db'] ?? null;
-        if (!$dbCfg) {
-            $step = 1;
-            $error = 'Session expired. Please enter your database credentials again.';
+        if (!empty($existingTables) && !$overwriteTables) {
+          $warning = 'Database "' . $dbName . '" already contains tables (' . implode(', ', $existingTables) . '). Tick "Overwrite existing tables" below to replace them cleanly.';
         } else {
-            $insertSamples = (($_POST['sample_choice'] ?? '') === 'yes');
-            try {
-                $pdo = connectInstallerDb(
-                    $dbCfg['host'],
-                    $dbCfg['port'],
-                    $dbCfg['user'],
-                    $dbCfg['pass'],
-                    $dbCfg['name'],
-                    false
-                );
-                $installedAccounts = seedSampleData($pdo, $insertSamples);
-                $installSummary = $insertSamples
-                    ? 'Database schema and full sample dataset (10 users, 6 tasks, 28 logs, 3 media entries, 3 budget requests) installed.'
-                    : 'Database schema and default Administrator account installed (clean setup).';
-                $_SESSION['install_accounts'] = $installedAccounts;
-                $_SESSION['install_summary'] = $installSummary;
-                $_SESSION['install_step'] = 3;
-                $step = 3;
-            } catch (PDOException $e) {
-                $error = 'Failed to insert data: ' . $e->getMessage();
-                $step = 2;
-            }
+          installSchemaTables($pdo, !empty($existingTables));
+          $_SESSION['install_db'] = [
+            'host' => $host,
+            'port' => $port,
+            'user' => $user,
+            'pass' => $pass,
+            'name' => $dbName,
+          ];
+          $_SESSION['install_config_updated'] = false;
+          $_SESSION['install_step'] = 2;
+          $step = 2;
         }
-    } elseif ($action === 'update_config_file') {
-        $dbCfg = $_SESSION['install_db'] ?? null;
-        $installedAccounts = $_SESSION['install_accounts'] ?? [];
-        $installSummary = $_SESSION['install_summary'] ?? '';
-        if (!$dbCfg) {
-            $step = 1;
-            $error = 'Session expired. Please enter your database credentials again.';
-        } else {
-            $configUpdated = syncDbConfigFile(
-                $dbCfg['host'],
-                $dbCfg['port'],
-                $dbCfg['user'],
-                $dbCfg['pass'],
-                $dbCfg['name']
-            );
-            $_SESSION['install_config_updated'] = $configUpdated;
-            if (!$configUpdated) {
-                $error = 'Unable to write to config/db.php (check file permissions). Please copy the connection settings below manually.';
-            }
-            $step = 3;
-        }
+      } catch (PDOException $e) {
+        $error = 'Database error: ' . $e->getMessage();
+      }
     }
+  } elseif ($action === 'seed_data') {
+    $dbCfg = $_SESSION['install_db'] ?? null;
+    if (!$dbCfg) {
+      $step = 1;
+      $error = 'Session expired. Please enter your database credentials again.';
+    } else {
+      $insertSamples = (($_POST['sample_choice'] ?? '') === 'yes');
+      try {
+        $pdo = connectInstallerDb(
+          $dbCfg['host'],
+          $dbCfg['port'],
+          $dbCfg['user'],
+          $dbCfg['pass'],
+          $dbCfg['name'],
+          false
+        );
+        $installedAccounts = seedSampleData($pdo, $insertSamples);
+        $installSummary = $insertSamples
+          ? 'Database schema and full sample dataset (10 users, 6 tasks, 28 logs, 3 media entries, 3 budget requests) installed.'
+          : 'Database schema and default Administrator account installed (clean setup).';
+        $_SESSION['install_accounts'] = $installedAccounts;
+        $_SESSION['install_summary'] = $installSummary;
+        $_SESSION['install_step'] = 3;
+        $step = 3;
+      } catch (PDOException $e) {
+        $error = 'Failed to insert data: ' . $e->getMessage();
+        $step = 2;
+      }
+    }
+  } elseif ($action === 'update_config_file') {
+    $dbCfg = $_SESSION['install_db'] ?? null;
+    $installedAccounts = $_SESSION['install_accounts'] ?? [];
+    $installSummary = $_SESSION['install_summary'] ?? '';
+    if (!$dbCfg) {
+      $step = 1;
+      $error = 'Session expired. Please enter your database credentials again.';
+    } else {
+      $configUpdated = syncDbConfigFile(
+        $dbCfg['host'],
+        $dbCfg['port'],
+        $dbCfg['user'],
+        $dbCfg['pass'],
+        $dbCfg['name']
+      );
+      $_SESSION['install_config_updated'] = $configUpdated;
+      if (!$configUpdated) {
+        $error = 'Unable to write to config/db.php (check file permissions). Please copy the connection settings below manually.';
+      }
+      $step = 3;
+    }
+  }
 }
 
 if ($step === 3 && empty($installedAccounts)) {
-    $installedAccounts = $_SESSION['install_accounts'] ?? [];
-    $installSummary = $_SESSION['install_summary'] ?? '';
-    $configUpdated = (bool) ($_SESSION['install_config_updated'] ?? false);
+  $installedAccounts = $_SESSION['install_accounts'] ?? [];
+  $installSummary = $_SESSION['install_summary'] ?? '';
+  $configUpdated = (bool) ($_SESSION['install_config_updated'] ?? false);
 }
 $savedDb = $_SESSION['install_db'] ?? ['host' => $formHost, 'port' => $formPort, 'user' => $formUser, 'pass' => $formPass, 'name' => $formName];
 ?>
@@ -534,7 +534,8 @@ $savedDb = $_SESSION['install_db'] ?? ['host' => $formHost, 'port' => $formPort,
       </div>
 
       <div class="step-badges">
-        <span class="step-badge <?= $step === 1 ? 'active' : ($step > 1 ? 'done' : '') ?>">1. Connection &amp; Schema</span>
+        <span class="step-badge <?= $step === 1 ? 'active' : ($step > 1 ? 'done' : '') ?>">1. Connection &amp;
+          Schema</span>
         <span class="step-badge <?= $step === 2 ? 'active' : ($step > 2 ? 'done' : '') ?>">2. Sample Data</span>
         <span class="step-badge <?= $step === 3 ? 'active' : '' ?>">3. Complete &amp; Credentials</span>
       </div>
@@ -546,7 +547,8 @@ $savedDb = $_SESSION['install_db'] ?? ['host' => $formHost, 'port' => $formPort,
       <?php endif; ?>
 
       <?php if (!empty($warning)): ?>
-        <div class="glass-toast warning" style="margin-bottom:1.25rem;animation:none;max-width:none;background:rgba(245,158,11,0.18);border-color:rgba(245,158,11,0.45);color:#fde68a;">
+        <div class="glass-toast warning"
+          style="margin-bottom:1.25rem;animation:none;max-width:none;background:rgba(245,158,11,0.18);border-color:rgba(245,158,11,0.45);color:#fde68a;">
           <?= htmlspecialchars($warning) ?>
         </div>
       <?php endif; ?>
@@ -584,8 +586,8 @@ $savedDb = $_SESSION['install_db'] ?? ['host' => $formHost, 'port' => $formPort,
 
           <div class="form-group">
             <label class="form-label" for="db_name">Database Name</label>
-            <input type="text" name="db_name" id="db_name" class="glass-input"
-              value="<?= htmlspecialchars($formName) ?>" placeholder="intern" required>
+            <input type="text" name="db_name" id="db_name" class="glass-input" value="<?= htmlspecialchars($formName) ?>"
+              placeholder="intern" required>
           </div>
 
           <div style="display:flex;flex-direction:column;gap:0.65rem;margin:1.25rem 0 1.5rem;">
@@ -602,15 +604,16 @@ $savedDb = $_SESSION['install_db'] ?? ['host' => $formHost, 'port' => $formPort,
 
       <?php elseif ($step === 2): ?>
         <div class="glass-toast success" style="margin-bottom:1.5rem;animation:none;max-width:none;">
-          Database tables (<code>users</code>, <code>tasks</code>, <code>task_process_logs</code>, <code>task_media</code>, <code>budget_requests</code>) created successfully in
-          <strong><?= htmlspecialchars($_SESSION['install_db']['name'] ?? '') ?></strong>.
+          Database and Tables has created successfully.
         </div>
 
         <p style="font-size:0.95rem;color:#e2e8f0;margin-bottom:1.25rem;">
-          Would you like to insert the sample dataset (10 user accounts across all roles, 6 tasks, 28 audit logs, media records, and budget requests)?
+          Would you like to insert the sample dataset (10 user accounts across all roles, 6 tasks, 28 audit logs, media
+          records, and budget requests)?
         </p>
 
-        <form method="POST" action="<?= BASE_URL ?>/install_db.php" style="display:flex;flex-direction:column;gap:0.85rem;">
+        <form method="POST" action="<?= BASE_URL ?>/install_db.php"
+          style="display:flex;flex-direction:column;gap:0.85rem;">
           <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
           <input type="hidden" name="action" value="seed_data">
 
@@ -630,18 +633,22 @@ $savedDb = $_SESSION['install_db'] ?? ['host' => $formHost, 'port' => $formPort,
           <?= htmlspecialchars($installSummary) ?>
         </div>
 
-        <div style="margin-bottom:1.5rem;padding:1rem 1.15rem;border-radius:12px;background:rgba(15,23,42,0.65);border:1px solid rgba(255,255,255,0.15);">
-          <h2 style="font-size:1.05rem;font-weight:700;color:#fff;margin-bottom:0.35rem;">Database Connection Details (<code>config/db.php</code>)</h2>
+        <div
+          style="margin-bottom:1.5rem;padding:1rem 1.15rem;border-radius:12px;background:rgba(15,23,42,0.65);border:1px solid rgba(255,255,255,0.15);">
+          <h2 style="font-size:1.05rem;font-weight:700;color:#fff;margin-bottom:0.35rem;">Database Connection Details
+            (<code>config/db.php</code>)</h2>
           <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:0.75rem;">
-            You can update <code>config/db.php</code> manually using these values, or click the button below to update it automatically:
+            You can update <code>config/db.php</code> manually using these values, or click the button below to update it
+            automatically:
           </p>
-          <pre style="margin:0 0 0.9rem;padding:0.85rem;border-radius:8px;background:rgba(2,6,23,0.75);color:#93c5fd;font-size:0.82rem;overflow-x:auto;border:1px solid rgba(255,255,255,0.1);"><?= htmlspecialchars(
+          <pre
+            style="margin:0 0 0.9rem;padding:0.85rem;border-radius:8px;background:rgba(2,6,23,0.75);color:#93c5fd;font-size:0.82rem;overflow-x:auto;border:1px solid rgba(255,255,255,0.1);"><?= htmlspecialchars(
               "\$dbHost = " . var_export($savedDb['host'], true) . ";\n"
               . "\$dbName = " . var_export($savedDb['name'], true) . ";\n"
               . "\$dbUser = " . var_export($savedDb['user'], true) . ";\n"
               . "\$dbPass = " . var_export($savedDb['pass'], true) . ";\n"
               . "\$dbPort = " . var_export($savedDb['port'], true) . ";"
-          ) ?></pre>
+            ) ?></pre>
 
           <?php if ($configUpdated): ?>
             <div class="glass-toast success" style="margin:0;animation:none;max-width:none;">
@@ -649,8 +656,7 @@ $savedDb = $_SESSION['install_db'] ?? ['host' => $formHost, 'port' => $formPort,
             </div>
           <?php else: ?>
             <form method="POST" action="<?= BASE_URL ?>/install_db.php"
-              onsubmit="return confirm('Update config/db.php with these database connection details?');"
-              style="margin:0;">
+              onsubmit="return confirm('Update config/db.php with these database connection details?');" style="margin:0;">
               <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
               <input type="hidden" name="action" value="update_config_file">
               <button type="submit" class="glass-btn"
@@ -679,7 +685,8 @@ $savedDb = $_SESSION['install_db'] ?? ['host' => $formHost, 'port' => $formPort,
             <tbody>
               <?php foreach ($installedAccounts as $acc): ?>
                 <tr>
-                  <td><span class="badge badge-primary" style="text-transform:uppercase;font-size:0.7rem;"><?= htmlspecialchars($acc['role']) ?></span></td>
+                  <td><span class="badge badge-primary"
+                      style="text-transform:uppercase;font-size:0.7rem;"><?= htmlspecialchars($acc['role']) ?></span></td>
                   <td style="color:#f8fafc;font-weight:600;"><?= htmlspecialchars($acc['name']) ?></td>
                   <td><code><?= htmlspecialchars($acc['email']) ?></code></td>
                   <td><code><?= htmlspecialchars($acc['password']) ?></code></td>
@@ -689,8 +696,10 @@ $savedDb = $_SESSION['install_db'] ?? ['host' => $formHost, 'port' => $formPort,
           </table>
         </div>
 
-        <div class="glass-toast warning" style="margin-top:1.25rem;animation:none;max-width:none;background:rgba(239,68,68,0.15);border-color:rgba(239,68,68,0.4);color:#fecaca;">
-          <strong>Security Notice:</strong> Please delete or rename <code>install_db.php</code> from your server once installation is complete.
+        <div class="glass-toast warning"
+          style="margin-top:1.25rem;animation:none;max-width:none;background:rgba(239,68,68,0.15);border-color:rgba(239,68,68,0.4);color:#fecaca;">
+          <strong>Security Notice:</strong> Please delete or rename <code>install_db.php</code> from your server once
+          installation is complete.
         </div>
 
         <div style="display:flex;gap:0.75rem;margin-top:1.25rem;flex-wrap:wrap;">
